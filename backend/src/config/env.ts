@@ -18,6 +18,12 @@ const envSchema = z.object({
   MONGODB_X509_CERT_PASSWORD: z.string().optional(),
 
   FRONTEND_ORIGINS: z.string().min(1).default('http://localhost:4200'),
+
+  JWT_SECRET: z
+  .string()
+  .min(32, 'JWT_SECRET must be at least 32 characters'),
+
+  JWT_EXPIRES_IN: z.string().default('15m'),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

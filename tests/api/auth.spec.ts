@@ -129,3 +129,113 @@ test.describe('Authentication API - Registration', () => {
   });
 
 });
+
+test.describe('Authentication API - Login', () => {
+
+  async function createTestUser(request: any) {
+    const email = `login-${randomUUID()}@example.com`;
+    const password = 'SecurePassword123!';
+
+    const response = await request.post('/api/v1/auth/register', {
+      data: {
+        email,
+        displayName: 'Login Test User',
+        password,
+        confirmPassword: password,
+      },
+    });
+
+    expect(response.status()).toBe(201);
+
+    return { email, password };
+  }
+
+  test('should login successfully and return an access token', async ({ request }) => {
+    const { email, password } = await createTestUser(request);
+
+    const response = await request.post('/api/v1/auth/login', {
+      data: { email, password },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(body.success).toBe(true);
+
+    expect(body.data.user).toMatchObject({
+      email,
+      displayName: 'Login Test User',
+    });
+
+    expect(body.data.accessToken).toBeTruthy();
+    expect(typeof body.data.accessToken).toBe('string');
+
+    expect(body.data.user).not.toHaveProperty('password');
+    expect(body.data.user).not.toHaveProperty('passwordHash');
+  });
+
+  test('should reject an incorrect password', async ({ request }) => {
+    const { email } = await createTestUser(request);
+
+    const response = await request.post('/api/v1/auth/login', {
+      data: {
+        email,
+        password: 'WrongPassword123!',
+      },
+    });
+
+    expect(response.status()).toBe(401);
+
+    const body = await response.json();
+
+    expect(body.success).toBe(false);
+    expect(body.error.message).toBe('Invalid email or password');
+  });
+
+  test('should reject an unknown email address', async ({ request }) => {
+    const response = await request.post('/api/v1/auth/login', {
+      data: {
+        email: `unknown-${randomUUID()}@example.com`,
+        password: 'SecurePassword123!',
+      },
+    });
+
+    expect(response.status()).toBe(401);
+
+    const body = await response.json();
+
+    expect(body.success).toBe(false);
+    expect(body.error.message).toBe('Invalid email or password');
+  });
+
+  test('should reject a missing password', async ({ request }) => {
+    const response = await request.post('/api/v1/auth/login', {
+      data: {
+        email: `missing-${randomUUID()}@example.com`,
+      },
+    });
+
+    expect(response.status()).toBe(400);
+
+    const body = await response.json();
+
+    expect(body.success).toBe(false);
+  });
+
+  test('should reject an invalid email address', async ({ request }) => {
+    const response = await request.post('/api/v1/auth/login', {
+      data: {
+        email: 'invalid-email',
+        password: 'SecurePassword123!',
+      },
+    });
+
+    expect(response.status()).toBe(400);
+
+    const body = await response.json();
+
+    expect(body.success).toBe(false);
+  });
+
+});

@@ -1,8 +1,8 @@
 
 import { Router } from 'express';
 
-import { register } from './auth.controller';
-import { registerSchema } from './auth.schema';
+import { register, login } from './auth.controller';
+import { registerSchema, loginSchema } from './auth.schema';
 
 import {
   requireJson,
@@ -16,6 +16,13 @@ router.post(
   requireJson,
   validateBody(registerSchema),
   register
+);
+
+router.post(
+  '/login',
+  requireJson,
+  validateBody(loginSchema),
+  login
 );
 
 export default router;
