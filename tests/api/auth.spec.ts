@@ -2,6 +2,8 @@
 import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
+import jwt from 'jsonwebtoken';
+
 test.describe('Authentication API - Registration', () => {
 
   test('should register a new user successfully', async ({ request }) => {
@@ -238,4 +240,126 @@ test.describe('Authentication API - Login', () => {
     expect(body.success).toBe(false);
   });
 
+});
+
+test.describe('Authentication API - Protected Endpoint', () => {
+
+  async function createAndLoginUser(request: any) {
+    const email = `protected-${randomUUID()}@example.com`;
+    const password = 'SecurePassword123!';
+
+    const registerResponse = await request.post('/api/v1/auth/register', {
+      data: {
+        email,
+        displayName: 'Protected Test User',
+        password,
+        confirmPassword: password,
+      },
+    });
+
+    expect(registerResponse.status()).toBe(201);
+
+    const loginResponse = await request.post('/api/v1/auth/login', {
+      data: { email, password },
+    });
+
+    expect(loginResponse.status()).toBe(200);
+
+    const body = await loginResponse.json();
+
+    return {
+      email,
+      accessToken: body.data.accessToken,
+    };
+  }
+
+  test('should return current user with a valid access token', async ({ request }) => {
+    const { email, accessToken } = await createAndLoginUser(request);
+
+    const response = await request.get('/api/v1/auth/me', {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(body.success).toBe(true);
+    expect(body.data.user).toMatchObject({
+      email,
+    });
+
+    expect(body.data.user).toHaveProperty('id');
+  });
+
+  test('should reject a request without an access token', async ({ request }) => {
+    const response = await request.get('/api/v1/auth/me');
+
+    expect(response.status()).toBe(401);
+
+    const body = await response.json();
+
+    expect(body.success).toBe(false);
+    expect(body.error.message).toBe('Authentication required');
+  });
+
+  test('should reject an invalid access token', async ({ request }) => {
+    const response = await request.get('/api/v1/auth/me', {
+      headers: {
+        Authorization: 'Bearer invalid.token.value',
+      },
+    });
+
+    expect(response.status()).toBe(401);
+
+    const body = await response.json();
+
+    expect(body.success).toBe(false);
+    expect(body.error.message).toBe('Invalid or expired access token');
+  });
+
+});
+
+test('should reject an expired access token', async ({ request }) => {
+  const expiredToken = jwt.sign(
+    {
+      email: 'expired@example.com',
+    },
+    process.env.JWT_SECRET!,
+    {
+      subject: '507f1f77bcf86cd799439011',
+      expiresIn: -1,
+      algorithm: 'HS256',
+    }
+  );
+
+  const response = await request.get('/api/v1/auth/me', {
+    headers: {
+      Authorization: `Bearer ${expiredToken}`,
+    },
+  });
+
+  expect(response.status()).toBe(401);
+
+  const body = await response.json();
+
+  expect(body.success).toBe(false);
+  expect(body.error.message).toBe('Invalid or expired access token');
+});
+
+test('should reject an unsupported authorization scheme', async ({ request }) => {
+  const response = await request.get('/api/v1/auth/me', {
+    headers: {
+      Authorization: 'Basic abc123',
+    },
+  });
+
+  expect(response.status()).toBe(401);
+
+  const body = await response.json();
+
+  expect(body.success).toBe(false);
+  expect(body.error.message).toBe('Authentication required');
 });

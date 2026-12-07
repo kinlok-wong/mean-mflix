@@ -9,6 +9,9 @@ import {
   validateBody,
 } from '../../middlewares/validate.middleware';
 
+import { getCurrentUser } from './auth.controller';
+import { authenticate } from '../../middlewares/auth.middleware';
+
 const router = Router();
 
 router.post(
@@ -24,5 +27,7 @@ router.post(
   validateBody(loginSchema),
   login
 );
+
+router.get('/me', authenticate, getCurrentUser);
 
 export default router;

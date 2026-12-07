@@ -1,5 +1,12 @@
 import { defineConfig } from '@playwright/test';
 
+import dotenv from 'dotenv';
+import path from 'node:path';
+
+dotenv.config({
+  path: path.resolve(__dirname, 'backend/.env'),
+});
+
 export default defineConfig({
   testDir: './tests/api',
 

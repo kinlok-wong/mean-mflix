@@ -71,8 +71,6 @@ app.get('/api/health/ready', (_req, res) => {
 
 // Apply rate limiting to versioned API routes
 app.use('/api/v1', apiRateLimiter);
-
-app.use('/api/v1', apiRateLimiter);
 app.use('/api/v1', apiV1Routes);
 
 app.use('/api-docs',

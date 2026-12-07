@@ -37,3 +37,15 @@ export const login: RequestHandler = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getCurrentUser: RequestHandler = (
+  _req,
+  res
+) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      user: res.locals.user,
+    },
+  });
+};
