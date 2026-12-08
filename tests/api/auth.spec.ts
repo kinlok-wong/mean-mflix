@@ -4,18 +4,19 @@ import { randomUUID } from 'node:crypto';
 
 import jwt from 'jsonwebtoken';
 
+import { AuthApi } from '../api-clients/auth.api';
+
 test.describe('Authentication API - Registration', () => {
 
   test('should register a new user successfully', async ({ request }) => {
+    const authApi = new AuthApi(request);
     const email = `test-${randomUUID()}@example.com`;
 
-    const response = await request.post('/api/v1/auth/register', {
-      data: {
-        email,
-        displayName: 'Test User',
-        password: 'SecurePassword123!',
-        confirmPassword: 'SecurePassword123!',
-      },
+    const response = await authApi.register({
+      email,
+      displayName: 'Test User',
+      password: 'SecurePassword123!',
+      confirmPassword: 'SecurePassword123!',
     });
 
     expect(response.status()).toBe(201);
@@ -34,13 +35,12 @@ test.describe('Authentication API - Registration', () => {
   });
 
   test('should reject an invalid email address', async ({ request }) => {
-    const response = await request.post('/api/v1/auth/register', {
-      data: {
-        email: 'invalid-email',
-        displayName: 'Test User',
-        password: 'SecurePassword123!',
-        confirmPassword: 'SecurePassword123!',
-      },
+    const authApi = new AuthApi(request);
+    const response = await authApi.register({
+      email: 'invalid-email',
+      displayName: 'Test User',
+      password: 'SecurePassword123!',
+      confirmPassword: 'SecurePassword123!',
     });
 
     expect(response.status()).toBe(400);
@@ -51,13 +51,12 @@ test.describe('Authentication API - Registration', () => {
   });
 
   test('should reject a password shorter than 12 characters', async ({ request }) => {
-    const response = await request.post('/api/v1/auth/register', {
-      data: {
-        email: `test-${randomUUID()}@example.com`,
-        displayName: 'Test User',
-        password: 'Short123!',
-        confirmPassword: 'Short123!',
-      },
+    const authApi = new AuthApi(request);
+    const response = await authApi.register({
+      email: `test-${randomUUID()}@example.com`,
+      displayName: 'Test User',
+      password: 'Short123!',
+      confirmPassword: 'Short123!',
     });
 
     expect(response.status()).toBe(400);
@@ -68,13 +67,12 @@ test.describe('Authentication API - Registration', () => {
   });
 
   test('should reject mismatched passwords', async ({ request }) => {
-    const response = await request.post('/api/v1/auth/register', {
-      data: {
-        email: `test-${randomUUID()}@example.com`,
-        displayName: 'Test User',
-        password: 'SecurePassword123!',
-        confirmPassword: 'DifferentPassword123!',
-      },
+    const authApi = new AuthApi(request);
+    const response = await authApi.register({
+      email: `test-${randomUUID()}@example.com`,
+      displayName: 'Test User',
+      password: 'SecurePassword123!',
+      confirmPassword: 'DifferentPassword123!',
     });
 
     expect(response.status()).toBe(400);
@@ -85,6 +83,7 @@ test.describe('Authentication API - Registration', () => {
   });
 
   test('should reject duplicate email addresses', async ({ request }) => {
+    const authApi = new AuthApi(request);
     const email = `duplicate-${randomUUID()}@example.com`;
 
     const userData = {
@@ -94,15 +93,11 @@ test.describe('Authentication API - Registration', () => {
       confirmPassword: 'SecurePassword123!',
     };
 
-    const firstResponse = await request.post('/api/v1/auth/register', {
-      data: userData,
-    });
+    const firstResponse = await authApi.register(userData);
 
     expect(firstResponse.status()).toBe(201);
 
-    const secondResponse = await request.post('/api/v1/auth/register', {
-      data: userData,
-    });
+    const secondResponse = await authApi.register(userData);
 
     expect(secondResponse.status()).toBe(409);
 
@@ -113,14 +108,13 @@ test.describe('Authentication API - Registration', () => {
   });
 
   test('should reject unexpected registration fields', async ({ request }) => {
-    const response = await request.post('/api/v1/auth/register', {
-      data: {
+    const authApi = new AuthApi(request);
+    const response = await authApi.register({
         email: `admin-${randomUUID()}@example.com`,
         displayName: 'Test Admin',
         password: 'SecurePassword123!',
         confirmPassword: 'SecurePassword123!',
-        isAdmin: true,
-      },
+        isAdmin: true
     });
 
     expect(response.status()).toBe(400);
@@ -135,16 +129,15 @@ test.describe('Authentication API - Registration', () => {
 test.describe('Authentication API - Login', () => {
 
   async function createTestUser(request: any) {
+    const authApi = new AuthApi(request);
     const email = `login-${randomUUID()}@example.com`;
     const password = 'SecurePassword123!';
 
-    const response = await request.post('/api/v1/auth/register', {
-      data: {
+    const response = await authApi.register({
         email,
         displayName: 'Login Test User',
         password,
-        confirmPassword: password,
-      },
+        confirmPassword: password
     });
 
     expect(response.status()).toBe(201);
@@ -245,16 +238,15 @@ test.describe('Authentication API - Login', () => {
 test.describe('Authentication API - Protected Endpoint', () => {
 
   async function createAndLoginUser(request: any) {
+    const authApi = new AuthApi(request);
     const email = `protected-${randomUUID()}@example.com`;
     const password = 'SecurePassword123!';
 
-    const registerResponse = await request.post('/api/v1/auth/register', {
-      data: {
-        email,
-        displayName: 'Protected Test User',
-        password,
-        confirmPassword: password,
-      },
+    const registerResponse = await authApi.register({
+      email,
+      displayName: 'Protected Test User',
+      password,
+      confirmPassword: password,
     });
 
     expect(registerResponse.status()).toBe(201);
