@@ -8,7 +8,7 @@ dotenv.config({
 });
 
 export default defineConfig({
-  testDir: './tests/api',
+  testDir: './tests/backend/api',
 
   fullyParallel: true,
 
