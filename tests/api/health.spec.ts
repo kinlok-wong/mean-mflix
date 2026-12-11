@@ -1,9 +1,11 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures/api.fixture';
+import { HealthApi } from '../api-clients/health.api';
 
 test.describe('Health API', () => {
 
   test('should return API health status', async ({ request }) => {
-    const response = await request.get('/api/health');
+    const healthApi = new HealthApi(request);
+    const response = await healthApi.getHealth();
 
     expect(response.status()).toBe(200);
 
@@ -16,7 +18,8 @@ test.describe('Health API', () => {
   });
 
   test('should confirm database readiness', async ({ request }) => {
-    const response = await request.get('/api/health/ready');
+    const healthApi = new HealthApi(request);
+    const response = await healthApi.getReadiness();
 
     expect(response.status()).toBe(200);
 

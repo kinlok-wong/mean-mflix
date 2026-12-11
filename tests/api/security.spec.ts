@@ -1,8 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures/api.fixture';
+import { HealthApi } from '../api-clients/health.api';
 
 test.describe('Security Headers', () => {
   test('should include security headers', async ({ request }) => {
-    const response = await request.get('/api/health');
+    const healthApi = new HealthApi(request);
+    const response = await healthApi.getHealth();
 
     expect(response.status()).toBe(200);
 
@@ -24,10 +26,10 @@ test.describe('Security Headers', () => {
 
 test.describe('CORS', () => {
   test('should allow configured frontend origin', async ({ request }) => {
-    const response = await request.get('/api/health', {
-      headers: {
-        Origin: 'http://localhost:4200',
-      },
+    const healthApi = new HealthApi(request);
+
+    const response = await healthApi.getHealth({
+      Origin: 'http://localhost:4200',
     });
 
     expect(response.status()).toBe(200);
@@ -38,10 +40,10 @@ test.describe('CORS', () => {
   });
 
   test('should not allow an untrusted origin', async ({ request }) => {
-    const response = await request.get('/api/health', {
-      headers: {
-        Origin: 'https://untrusted-example.com',
-      },
+    const healthApi = new HealthApi(request);
+
+    const response = await healthApi.getHealth({
+      Origin: 'https://untrusted-example.com',
     });
 
     expect(response.status()).toBe(200);
@@ -80,10 +82,10 @@ test.describe('CORS', () => {
 
 
   test('should allow a second configured frontend origin', async ({ request }) => {
-    const response = await request.get('/api/health', {
-      headers: {
-        Origin: 'https://example.com',
-      },
+    const healthApi = new HealthApi(request);
+    
+    const response = await healthApi.getHealth({
+      Origin: 'https://example.com',
     });
 
     expect(response.status()).toBe(200);
@@ -94,10 +96,10 @@ test.describe('CORS', () => {
   });
 
   test('should reject an origin that is not configured', async ({ request }) => {
-    const response = await request.get('/api/health', {
-      headers: {
-        Origin: 'https://untrusted-example.com',
-      },
+    const healthApi = new HealthApi(request);
+
+    const response = await healthApi.getHealth({
+      Origin: 'https://untrusted-example.com',
     });
 
     expect(response.status()).toBe(200);
