@@ -1,0 +1,59 @@
+
+.app-navbar {
+  min-height: var(--header-height);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-brand {
+  color: var(--color-text-primary);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+
+  &:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+.brand-accent {
+  color: var(--color-primary);
+}
+
+.navbar-nav {
+  gap: 0.5rem;
+
+  .nav-link {
+    color: var(--color-text-secondary);
+    font-weight: 500;
+
+    &:hover,
+    &.active {
+      color: var(--color-text-primary);
+    }
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn-brand {
+  color: #fff;
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+
+  &:hover {
+    color: #fff;
+    background-color: var(--color-secondary);
+    border-color: var(--color-secondary);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .header-actions {
+    padding-block: 0.75rem;
+  }
+}
