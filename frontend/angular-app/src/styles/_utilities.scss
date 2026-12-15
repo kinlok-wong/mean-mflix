@@ -1,0 +1,56 @@
+
+// ========================================
+// Movie Explorer - Global Utilities
+// ========================================
+
+// Text colours
+.text-primary-custom {
+  color: var(--color-text-primary) !important;
+}
+
+.text-secondary-custom {
+  color: var(--color-text-secondary) !important;
+}
+
+.text-muted-custom {
+  color: var(--color-text-muted) !important;
+}
+
+// Background colours
+.bg-body-custom {
+  background-color: var(--color-background) !important;
+}
+
+.bg-surface {
+  background-color: var(--color-surface) !important;
+}
+
+.bg-elevated {
+  background-color: var(--color-elevated) !important;
+}
+
+// Brand
+.text-brand {
+  color: var(--color-primary) !important;
+}
+
+.bg-brand {
+  background-color: var(--color-primary) !important;
+}
+
+// Layout
+.content-container {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+// Movie poster
+.movie-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}

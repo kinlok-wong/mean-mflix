@@ -1,4 +1,66 @@
-// Bootstrap 5
-@use 'bootstrap/scss/bootstrap';
 
-// Application global styles
+// ========================================
+// Movie Explorer - Global Styles
+// ========================================
+
+// 1. Design tokens
+@use './styles/variables' as theme;
+
+// 2. Application reset
+@use './styles/reset';
+
+// 3. Bootstrap theme configuration
+@use 'bootstrap/scss/bootstrap' with (
+  $primary: theme.$brand-primary,
+  $secondary: theme.$brand-secondary,
+  $success: theme.$success,
+  $warning: theme.$warning,
+  $danger: theme.$danger,
+  $info: theme.$info,
+  $body-bg: theme.$background-body,
+  $body-color: theme.$text-primary,
+  $border-color: theme.$border-color,
+  $border-radius: theme.$radius-md,
+  $border-radius-lg: theme.$radius-lg,
+  $border-radius-sm: theme.$radius-sm
+);
+
+// 4. SCSS mixins
+@use './styles/mixins';
+
+// 5. Global utilities
+@use './styles/utilities';
+
+// ========================================
+// CSS Custom Properties
+// ========================================
+
+:root {
+  // Brand
+  --color-primary: #{theme.$brand-primary};
+  --color-secondary: #{theme.$brand-secondary};
+
+  // Backgrounds
+  --color-background: #{theme.$background-body};
+  --color-surface: #{theme.$background-surface};
+  --color-elevated: #{theme.$background-elevated};
+
+  // Typography
+  --color-text-primary: #{theme.$text-primary};
+  --color-text-secondary: #{theme.$text-secondary};
+  --color-text-muted: #{theme.$text-muted};
+
+  // Borders
+  --color-border: #{theme.$border-color};
+
+  // Semantic
+  --color-success: #{theme.$success};
+  --color-warning: #{theme.$warning};
+  --color-danger: #{theme.$danger};
+  --color-info: #{theme.$info};
+
+  // Layout
+  --header-height: #{theme.$header-height};
+  --sidebar-width: #{theme.$sidebar-width};
+  --content-max-width: #{theme.$content-max-width};
+}
