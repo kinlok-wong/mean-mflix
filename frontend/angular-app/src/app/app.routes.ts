@@ -1,5 +1,7 @@
 
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
 
 export const routes: Routes = [
   // Main application layout
@@ -32,6 +34,7 @@ export const routes: Routes = [
       import('./layout/auth-layout/auth-layout').then(
         (m) => m.AuthLayoutComponent
       ),
+    canActivate: [guestGuard],
     children: [
       {
         path: 'login',
