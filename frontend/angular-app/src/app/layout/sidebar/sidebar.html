@@ -1,0 +1,43 @@
+
+<aside class="app-sidebar">
+  <div class="sidebar-section">
+    <h2 class="sidebar-heading">DISCOVER</h2>
+
+    <nav class="sidebar-nav">
+      <a
+        routerLink="/movies"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="sidebar-link"
+      >
+        <span>Discover Movies</span>
+      </a>
+
+      <a routerLink="/movies/popular" routerLinkActive="active" class="sidebar-link">
+        <span>Popular Movies</span>
+      </a>
+
+      <a routerLink="/movies/top-rated" routerLinkActive="active" class="sidebar-link">
+        <span>Top Rated</span>
+      </a>
+
+      <a routerLink="/movies/upcoming" routerLinkActive="active" class="sidebar-link">
+        <span>Upcoming</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="sidebar-section">
+    <h2 class="sidebar-heading">MY LIBRARY</h2>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/watchlist" routerLinkActive="active" class="sidebar-link">
+        <span>My Watchlist</span>
+      </a>
+
+      <a routerLink="/profile" routerLinkActive="active" class="sidebar-link">
+        <span>My Profile</span>
+      </a>
+    </nav>
+  </div>
+</aside>
