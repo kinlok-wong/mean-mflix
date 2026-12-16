@@ -7,8 +7,8 @@
     </p>
   </div>
 
-  <form>
-    <div class="mb-3">
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="mb-3" appFormField [validationMessages]="emailValidationMessages">
       <label for="email" class="form-label">Email address</label>
       <input
         id="email"
@@ -16,10 +16,11 @@
         class="form-control"
         placeholder="you@example.com"
         autocomplete="email"
+        formControlName="email"
       />
     </div>
 
-    <div class="mb-3">
+    <div class="mb-3" appFormField [validationMessages]="passwordValidationMessages">
       <label for="password" class="form-label">Password</label>
       <input
         id="password"
@@ -27,11 +28,22 @@
         class="form-control"
         placeholder="Enter your password"
         autocomplete="current-password"
+        formControlName="password"
       />
     </div>
 
-    <button type="submit" class="btn btn-brand w-100 mt-2">
-      Sign in
+    @if (errorMessage(); as message) {
+      <div class="alert alert-danger" role="alert">
+        {{ message }}
+      </div>
+    }
+
+    <button
+      type="submit"
+      class="btn btn-brand w-100 mt-2"
+      [disabled]="isSubmitting() || loginForm.invalid"
+    >
+      {{ isSubmitting() ? 'Signing in...' : 'Sign in' }}
     </button>
   </form>
 
