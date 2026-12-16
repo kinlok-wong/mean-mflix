@@ -1,5 +1,6 @@
 import {
   AfterContentInit,
+  OnDestroy,
   ContentChild,
   DestroyRef,
   Directive,
@@ -17,7 +18,7 @@ let nextFormFieldId = 0;
   selector: '[appFormField]',
   standalone: true,
 })
-export class FormFieldValidationDirective implements AfterContentInit {
+export class FormFieldValidationDirective implements AfterContentInit, OnDestroy {
   @ContentChild(NgControl, { descendants: true })
   private formControl?: NgControl;
 
@@ -57,6 +58,15 @@ export class FormFieldValidationDirective implements AfterContentInit {
     this.updateValidationMessage(control);
   }
 
+  ngOnDestroy(): void {
+    if (this.errorElement) {
+      this.renderer.removeChild(
+        this.elementRef.nativeElement,
+        this.errorElement,
+      );
+    }
+  }
+
   private updateValidationMessage(control: NgControl['control']): void {
     if (!control || !this.errorElement) {
       return;
@@ -70,10 +80,38 @@ export class FormFieldValidationDirective implements AfterContentInit {
 
     if (input) {
       if (shouldShowError) {
-        this.renderer.setAttribute(input, 'aria-describedby', this.errorId);
+        const describedBy = input.getAttribute('aria-describedby');
+
+        const describedByIds = describedBy?.split(/\s+/) ?? [];
+
+        if (!describedByIds.includes(this.errorId)) {
+          describedByIds.push(this.errorId);
+        }
+
+        this.renderer.setAttribute(
+          input,
+          'aria-describedby',
+          describedByIds.join(' '),
+        );
         this.renderer.addClass(input, 'is-invalid');
       } else {
-        this.renderer.removeAttribute(input, 'aria-describedby');
+        const describedBy = input.getAttribute('aria-describedby');
+
+        const describedByIds = describedBy
+          ?.split(/\s+/)
+          .filter((id: string) => id && id !== this.errorId) ?? [];
+
+        if (describedByIds.length > 0) {
+          this.renderer.setAttribute(
+            input,
+            'aria-describedby',
+            describedByIds.join(' '),
+          );
+        } else {
+          this.renderer.removeAttribute(input, 'aria-describedby');
+        }
+
+        this.renderer.removeClass(input, 'is-invalid');
         this.renderer.removeClass(input, 'is-invalid');
       }
     }
