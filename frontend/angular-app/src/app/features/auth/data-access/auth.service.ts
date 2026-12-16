@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { tap } from 'rxjs';
+import { catchError, map, of, tap } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { AuthTokenService } from '../../../core/auth/auth-token.service';
 import { AuthApiService } from './auth-api.service';
@@ -44,6 +45,26 @@ export class AuthService {
       tap((response) => {
         this.authState.setUser(response.data.user);
       })
+    );
+  }
+
+  restoreSession() {
+    if (!this.authToken.getToken()) {
+        return of(undefined);
+    }
+
+    return this.authApi.getCurrentUser().pipe(
+        tap((response) => {
+        this.authState.setUser(response.data.user);
+        }),
+        map(() => undefined),
+        catchError((error: HttpErrorResponse) => {
+        if (error.status === 401) {
+            this.logout();
+        }
+
+        return of(undefined);
+        })
     );
   }
 }
