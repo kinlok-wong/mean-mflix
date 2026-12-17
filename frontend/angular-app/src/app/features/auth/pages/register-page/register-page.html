@@ -7,41 +7,66 @@
     </p>
   </div>
 
-  <form>
-    <div class="mb-3">
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+    <div
+      class="mb-3"
+      appFormField
+      [validationMessages]="displayNameValidationMessages"
+    >
       <label for="displayName" class="form-label">Display name</label>
       <input
         id="displayName"
         type="text"
         class="form-control"
+        formControlName="displayName"
         placeholder="Your name"
         autocomplete="name"
       />
     </div>
 
-    <div class="mb-3">
+    <div
+      class="mb-3"
+      appFormField
+      [validationMessages]="emailValidationMessages"
+    >
       <label for="email" class="form-label">Email address</label>
       <input
         id="email"
         type="email"
         class="form-control"
+        formControlName="email"
         placeholder="you@example.com"
         autocomplete="email"
       />
     </div>
 
-    <div class="mb-3">
+    <div
+      class="mb-3"
+      appFormField
+      [validationMessages]="passwordValidationMessages"
+    >
       <label for="password" class="form-label">Password</label>
       <input
         id="password"
         type="password"
         class="form-control"
+        formControlName="password"
         placeholder="At least 12 characters"
         autocomplete="new-password"
       />
     </div>
 
-    <div class="mb-3">
+    <div
+      class="mb-3"
+      appFormField
+      [validationMessages]="confirmPasswordValidationMessages"
+    >
       <label for="confirmPassword" class="form-label">
         Confirm password
       </label>
@@ -49,13 +74,28 @@
         id="confirmPassword"
         type="password"
         class="form-control"
+        formControlName="confirmPassword"
         placeholder="Re-enter your password"
         autocomplete="new-password"
       />
+
+      @if (confirmPasswordErrors?.['passwordMismatch']) {
+        <div class="invalid-feedback d-block" role="alert">
+          Passwords do not match.
+        </div>
+      }
     </div>
 
-    <button type="submit" class="btn btn-brand w-100 mt-2">
-      Create account
+    <button
+      type="submit"
+      class="btn btn-brand w-100 mt-2"
+      [disabled]="isSubmitting()"
+    >
+      @if (isSubmitting()) {
+        Creating account...
+      } @else {
+        Create account
+      }
     </button>
   </form>
 
