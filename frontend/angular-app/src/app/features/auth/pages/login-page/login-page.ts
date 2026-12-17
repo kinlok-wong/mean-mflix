@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -17,7 +17,7 @@ import { FormFieldValidationDirective } from '../../../../shared/forms/form-fiel
 export class LoginPageComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-
+  private readonly route = inject(ActivatedRoute);
   protected readonly loginForm = createLoginForm();
 
   protected readonly isSubmitting = signal(false);
@@ -51,7 +51,14 @@ export class LoginPageComponent {
       )
       .subscribe({
         next: () => {
-          void this.router.navigate(['/movies']);
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+
+          const targetUrl =
+            returnUrl?.startsWith('/') && !returnUrl.startsWith('//')
+              ? returnUrl
+              : '/movies';
+
+          void this.router.navigateByUrl(targetUrl);
         },
         error: (error: unknown) => {
           let message = 'Unable to sign in. Please try again.';
